@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HSK Quiz & Flashcard Exam Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --primary: #5856d6;
+            --primary-light: #e8e7fa;
+            --text-dark: #2c3e50;
+            --text-muted: #8e8e93;
+            --danger: #ff3b30;
+            --success: #34c759;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 650px;
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+        }
+
+        /* --- MENU UTAMA --- */
+        .nav-menu {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 20px;
+            margin-bottom: 24px;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            border-radius: 16px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-muted);
+            transition: all 0.3s ease;
+            border: none;
+            background: transparent;
+        }
+
+        .nav-item span {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        .nav-item.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(88, 86, 214, 0.3);
+        }
+
+        /* --- SESI BELAJAR --- */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .section-title {
+            font-size: 12px;
+            letter-spacing: 1.5px;
+            color: var(--text-muted);
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .btn-order {
+            background: var(--primary-light);
+            color: var(--primary);
+            border: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .session-filters {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            background: #f8fafc;
+            padding: 8px;
+            border-radius: 16px;
+            margin-bottom: 24px;
+        }
+
+        .filter-btn {
+            padding: 10px;
+            border: none;
+            background: transparent;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* --- AREA UTAMA --- */
+        .main-box {
+            border: 1px solid #f0f0f5;
+            border-radius: 20px;
+            padding: 24px;
+            background: #ffffff;
+            position: relative;
+        }
+
+        .box-info {
+            display: flex;
+            justify-content: space-between;
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 14px;
+            letter-spacing: 1px;
+            margin-bottom: 16px;
+        }
+
+        /* Flashcard Styles */
+        .flashcard-area {
+            height: 250px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: #f8faff;
+            border-radius: 16px;
+            cursor: pointer;
+            text-align: center;
+            padding: 20px;
+            transition: transform 0.2s;
+        }
+
+        .flashcard-area:active {
+            transform: scale(0.98);
+        }
+
+        .hanzi {
+            font-size: 56px;
+            font-weight: 700;
+            color: #1a2556;
+            margin-bottom: 10px;
+        }
+
+        .hint-text {
+            font-size: 11px;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .result-text {
+            font-size: 20px;
+            color: var(--primary);
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        /* Quiz Styles */
+        .quiz-area {
+            display: none;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .quiz-hanzi {
+            font-size: 64px;
+            text-align: center;
+            font-weight: 700;
+            color: #1a2556;
+            margin: 10px 0;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-group label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .input-group input {
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .input-group input:focus {
+            border-color: var(--primary);
+        }
+
+        /* Result Area */
+        .result-area {
+            display: none;
+            text-align: center;
+            padding: 30px 10px;
+        }
+        .result-score {
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 15px 0;
+        }
+
+        /* --- NAVIGASI / TOMBOL BAWAH --- */
+        .action-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .btn-prev {
+            width: 60px;
+            background: #f0f0f8;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: var(--text-muted);
+        }
+
+        .btn-main {
+            flex: 1;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(88, 86, 214, 0.2);
+            text-align: center;
+        }
+
+        .btn-main:hover {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="nav-menu">
+        <button class="nav-item active" onclick="switchMode('flashcard', this)">
+            <span>🎴</span>Flashcard
+        </button>
+        <button class="nav-item" onclick="switchMode('quiz', this)">
+            <span>📝</span>Quiz
+        </button>
+        <button class="nav-item" onclick="alert('Fitur Hardcore segera datang!')">
+            <span>💀</span>Hardcore
+        </button>
+        <button class="nav-item" onclick="alert('Fitur Blind segera datang!')">
+            <span>🧠</span>Blind
+        </button>
+    </div>
+
+    <div class="section-header">
+        <div class="section-title">Sesi Belajar</div>
+        <button class="btn-order" id="btnOrder" onclick="toggleShuffle()">🔀 Urut</button>
+    </div>
+    <div class="session-filters">
+        <button class="filter-btn active" onclick="filterSession('Semua', this)">Semua</button>
+        <button class="filter-btn" onclick="filterSession(1, this)">Sesi 1</button>
+        <button class="filter-btn" onclick="filterSession(2, this)">Sesi 2</button>
+        <button class="filter-btn" onclick="filterSession(3, this)">Sesi 3</button>
+    </div>
+
+    <div class="main-box">
+        <div class="box-info">
+            <span id="labelType">KARTU</span>
+            <span id="tracker">1 / 5</span>
+        </div>
+
+        <div id="flashcardContainer" class="flashcard-area" onclick="flipCard()">
+            <div class="hanzi" id="fcHanzi">-</div>
+            <div class="hint-text" id="fcHint">Tap untuk melihat arti</div>
+            <div class="result-text" id="fcResult" style="display: none;">-</div>
+        </div>
+
+        <div id="quizContainer" class="quiz-area">
+            <div class="quiz-hanzi" id="quizHanzi">-</div>
+            
+            <div class="input-group">
+                <label>PINYIN</label>
+                <input type="text" id="inputPinyin" placeholder="Masukkan pinyin..." autocomplete="off">
+            </div>
+            <div class="input-group" style="margin-top: 12px;">
+                <label>TERJEMAHAN (ARTI)</label>
+                <input type="text" id="inputArti" placeholder="Masukkan arti..." autocomplete="off">
+            </div>
+        </div>
+
+        <div id="resultContainer" class="result-area">
+            <h2>Hasil Ujian Akhir</h2>
+            <div class="result-score" id="finalScore">0 / 100</div>
+            <p id="resultDetail" style="color: var(--text-muted); font-size: 14px;"></p>
+            <button class="btn-main" style="margin-top: 24px; max-width: 200px; inline-size: max-content; margin-inline: auto;" onclick="restartQuiz()">Ulangi Quiz</button>
+        </div>
+
+        <div class="action-row" id="actionRow">
+            <button class="btn-prev" id="btnPrev" onclick="prevItem()">◀</button>
+            <button class="btn-main" id="btnMain" onclick="handleMainAction()">Kartu Berikutnya ➔</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // DATABASE KOSAKATA HSK DARI ANDA (Otomatis Terbagi Menjadi 3 Sesi)
+    const rawDatabase = [
+        // SESI 1
+        { hanzi: "下", pinyin: "xia", pinyinAccent: "xià", arti: "bawah, turun", sesi: 1 },
+        { hanzi: "下雨", pinyin: "xia yu", pinyinAccent: "xià yǔ", arti: "turun hujan", sesi: 1 },
+        { hanzi: "下班", pinyin: "xia ban", pinyinAccent: "xià bān", arti: "istirahat kerja", sesi: 1 },
+        { hanzi: "下课", pinyin: "xia ke", pinyinAccent: "xià kè", arti: "istirahat belajar", sesi: 1 },
+        { hanzi: "下午", pinyin: "xia wu", pinyinAccent: "xià wǔ", arti: "sore", sesi: 1 },
+        { hanzi: "先生", pinyin: "xian sheng", pinyinAccent: "xiān sheng", arti: "tuan", sesi: 1 },
+        { hanzi: "现在", pinyin: "xian zai", pinyinAccent: "xiàn zài", arti: "sekarang", sesi: 1 },
+        { hanzi: "想", pinyin: "xiang", pinyinAccent: "xiǎng", arti: "ingin, pikir", sesi: 1 },
+        { hanzi: "小", pinyin: "xiao", pinyinAccent: "xiǎo", arti: "kecil", sesi: 1 },
+        { hanzi: "小朋友", pinyin: "xiao peng you", pinyinAccent: "xiǎo péng yǒu", arti: "anak kecil", sesi: 1 },
+        { hanzi: "小时", pinyin: "xiao shi", pinyinAccent: "xiǎo shí", arti: "jam", sesi: 1 },
+        { hanzi: "小学", pinyin: "xiao xue", pinyinAccent: "xiǎo xué", arti: "sd", sesi: 1 },
+        { hanzi: "小学生", pinyin: "xiao xue sheng", pinyinAccent: "xiǎo xué shēng", arti: "siswa sd", sesi: 1 },
+        { hanzi: "些", pinyin: "xie", pinyinAccent: "xiē", arti: "sedikit", sesi: 1 },
+        { hanzi: "写", pinyin: "xie", pinyinAccent: "xiě", arti: "tulis", sesi: 1 },
+        { hanzi: "谢谢", pinyin: "xie xie", pinyinAccent: "xiè xie", arti: "terima kasih", sesi: 1 },
+        { hanzi: "新", pinyin: "xin", pinyinAccent: "xīn", arti: "baru", sesi: 1 },
+        { hanzi: "星期", pinyin: "xing qi", pinyinAccent: "xīng qī", arti: "minggu", sesi: 1 },
+        { hanzi: "星期日", pinyin: "xing qi ri", pinyinAccent: "xīng qī rì", arti: "hari minggu", sesi: 1 },
+        { hanzi: "星期天", pinyin: "xing qi tian", pinyinAccent: "xīng qī tiān", arti: "hari minggu", sesi: 1 },
+        { hanzi: "休息", pinyin: "xiu xi", pinyinAccent: "xiū xi", arti: "istirahat", sesi: 1 },
+        { hanzi: "学", pinyin: "xue", pinyinAccent: "xuè", arti: "belajar", sesi: 1 },
+        { hanzi: "学生", pinyin: "xue sheng", pinyinAccent: "xué shēng", arti: "siswa", sesi: 1 },
+        { hanzi: "学习", pinyin: "xue xi", pinyinAccent: "xué xí", arti: "belajar", sesi: 1 },
+        { hanzi: "学校", pinyin: "xue xiao", pinyinAccent: "xiué xiào", arti: "sekolah", sesi: 1 },
+
+        // SESI 2
+        { hanzi: "雪", pinyin: "xue", pinyinAccent: "xuě", arti: "salju", sesi: 2 },
+        { hanzi: "要", pinyin: "yao", pinyinAccent: "yào", arti: "mau", sesi: 2 },
+        { hanzi: "也", pinyin: "ye", pinyinAccent: "yě", arti: "juga", sesi: 2 },
+        { hanzi: "一", pinyin: "yi", pinyinAccent: "yī", arti: "satu", sesi: 2 },
+        { hanzi: "衣服", pinyin: "yi fu", pinyinAccent: "yī fu", arti: "baju, pakaian", sesi: 2 },
+        { hanzi: "医生", pinyin: "yi sheng", pinyinAccent: "yī shēng", arti: "dokter", sesi: 2 },
+        { hanzi: "医院", pinyin: "yi yuan", pinyinAccent: "yī yuàn", arti: "rumah sakit", sesi: 2 },
+        { hanzi: "一半", pinyin: "yi ban", pinyinAccent: "yí bàn", arti: "setengah", sesi: 2 },
+        { hanzi: "一下", pinyin: "yi xia", pinyinAccent: "yí xià", arti: "sebentar", sesi: 2 },
+        { hanzi: "椅子", pinyin: "yi zi", pinyinAccent: "yǐ zi", arti: "kursi", sesi: 2 },
+        { hanzi: "一点儿", pinyin: "yi dianr", pinyinAccent: "yì diǎnr", arti: "sedikit", sesi: 2 },
+        { hanzi: "一些", pinyin: "yi xie", pinyinAccent: "yì xiē", arti: "beberapa", sesi: 2 },
+        { hanzi: "有", pinyin: "you", pinyinAccent: "yǒu", arti: "ada", sesi: 2 },
+        { hanzi: "有的", pinyin: "you de", pinyinAccent: "yǒu de", arti: "beberapa", sesi: 2 },
+        { hanzi: "有点儿", pinyin: "you dianr", pinyinAccent: "yǒu diǎnr", arti: "beberapa", sesi: 2 },
+        { hanzi: "有些", pinyin: "you xie", pinyinAccent: "yǒu xiē", arti: "beberapa", sesi: 2 },
+        { hanzi: "雨", pinyin: "yu", pinyinAccent: "yǔ", arti: "hujan", sesi: 2 },
+        { hanzi: "元", pinyin: "yuan", pinyinAccent: "yuán", arti: "yuan", sesi: 2 },
+        { hanzi: "月", pinyin: "yue", pinyinAccent: "yuè", arti: "bulan", sesi: 2 },
+        { hanzi: "再", pinyin: "zai", pinyinAccent: "zài", arti: "lagi", sesi: 2 },
+        { hanzi: "在", pinyin: "zai", pinyinAccent: "zài", arti: "berada", sesi: 2 },
+        { hanzi: "再见", pinyin: "zai jian", pinyinAccent: "zài jiàn", arti: "sampai jumpa", sesi: 2 },
+        { hanzi: "早", pinyin: "zao", pinyinAccent: "zǎo", arti: "pagi", sesi: 2 },
+        { hanzi: "早饭", pinyin: "zao fan", pinyinAccent: "zǎo fàn", arti: "sarapan pagi", sesi: 2 },
+        { hanzi: "早上", pinyin: "zao shang", pinyinAccent: "zǎo shang", arti: "pagi hari", sesi: 2 },
+
+        // SESI 3
+        { hanzi: "怎么", pinyin: "zen me", pinyinAccent: "zěn me", arti: "bagaimana", sesi: 3 },
+        { hanzi: "怎么样", pinyin: "zen me yang", pinyinAccent: "zěn me yàng", arti: "bagaimana baiknya", sesi: 3 },
+        { hanzi: "找", pinyin: "zhao", pinyinAccent: "zhǎo", arti: "cari", sesi: 3 },
+        { hanzi: "这", pinyin: "zhe", pinyinAccent: "zhè", arti: "ini", sesi: 3 },
+        { hanzi: "这边", pinyin: "zhe bian", pinyinAccent: "zhè biān", arti: "di sini", sesi: 3 },
+        { hanzi: "这个", pinyin: "zhe ge", pinyinAccent: "zhè ge", arti: "yang ini", sesi: 3 },
+        { hanzi: "这里", pinyin: "zhe li", pinyinAccent: "zhè lǐ", arti: "di sini", sesi: 3 },
+        { hanzi: "这儿", pinyin: "zher", pinyinAccent: "zhèr", arti: "di sini", sesi: 3 },
+        { hanzi: "these", pinyin: "zhe xie", pinyinAccent: "zhè xiē", arti: "ini", sesi: 3 },
+        { hanzi: "真", pinyin: "zhen", pinyinAccent: "zhên", arti: "asli", sesi: 3 },
+        { hanzi: "正在", pinyin: "zheng zai", pinyinAccent: "zhèng zài", arti: "sedang", sesi: 3 },
+        { hanzi: "只", pinyin: "zhi", pinyinAccent: "zhī", arti: "seekor", sesi: 3 },
+        { hanzi: "知道", pinyin: "zhi dao", pinyinAccent: "zhī dao", arti: "tahu", sesi: 3 },
+        { hanzi: "中国", pinyin: "zhong guo", pinyinAccent: "Zhōng guó", arti: "negara cina", sesi: 3 },
+        { hanzi: "中文", pinyin: "zhong wen", pinyinAccent: "Zhōng wén", arti: "bahasa mandarin", sesi: 3 },
+        { hanzi: "中午", pinyin: "zhong wu", pinyinAccent: "zhōng wǔ", arti: "siang hari", sesi: 3 },
+        { hanzi: "中学", pinyin: "zhong xue", pinyinAccent: "zhōng xué", arti: "smp", sesi: 3 },
+        { hanzi: "中学生", pinyin: "zhong xue sheng", pinyinAccent: "zhōng xué shēng", arti: "siswa smp", sesi: 3 },
+        { hanzi: "猪", pinyin: "zhu", pinyinAccent: "zhū", arti: "babi", sesi: 3 },
+        { hanzi: "住", pinyin: "zhu", pinyinAccent: "zhù", arti: "tinggal", sesi: 3 },
+        { hanzi: "桌子", pinyin: "zhuo zi", pinyinAccent: "zhuō zi", arti: "meja", sesi: 3 },
+        { hanzi: "字", pinyin: "zi", pinyinAccent: "zì", arti: "huruf", sesi: 3 },
+        { hanzi: "昨天", pinyin: "zuo tian", pinyinAccent: "zuó tiān", arti: "kemarin", sesi: 3 },
+        { hanzi: "坐", pinyin: "zuo", pinyinAccent: "zuò", arti: "duduk", sesi: 3 },
+        { hanzi: "做", pinyin: "zuo", pinyinAccent: "zuò", arti: "membuat", sesi: 3 }
+    ];
+
+    let currentDatabase = [...rawDatabase];
+    let currentIndex = 0;
+    let isFlipped = false;
+    let currentMode = 'flashcard'; 
+    let isShuffle = false;
+    let userAnswers = []; 
+
+    const fcHanzi = document.getElementById('fcHanzi');
+    const fcHint = document.getElementById('fcHint');
+    const fcResult = document.getElementById('fcResult');
+    const tracker = document.getElementById('tracker');
+    const btnMain = document.getElementById('btnMain');
+    const btnPrev = document.getElementById('btnPrev');
+    const labelType = document.getElementById('labelType');
+    const btnOrder = document.getElementById('btnOrder');
+    const actionRow = document.getElementById('actionRow');
+    
+    const flashcardContainer = document.getElementById('flashcardContainer');
+    const quizContainer = document.getElementById('quizContainer');
+    const resultContainer = document.getElementById('resultContainer');
+    const quizHanzi = document.getElementById('quizHanzi');
+    const inputPinyin = document.getElementById('inputPinyin');
+    const inputArti = document.getElementById('inputArti');
+
+    updateDisplay();
+
+    function updateDisplay() {
+        if(currentDatabase.length === 0) {
+            tracker.innerText = "0 / 0";
+            return;
+        }
+
+        tracker.innerText = `${currentIndex + 1} / ${currentDatabase.length}`;
+        let item = currentDatabase[currentIndex];
+
+        if (currentMode === 'flashcard') {
+            labelType.innerText = "KARTU";
+            fcHanzi.innerText = item.hanzi;
+            fcResult.innerHTML = `Pinyin: ${item.pinyinAccent}<br>Arti: ${item.arti}`;
+            
+            isFlipped = false;
+            fcHint.style.display = "block";
+            fcResult.style.display = "none";
+            
+            btnMain.innerText = "Kartu Berikutnya ➔";
+            btnPrev.style.visibility = currentIndex === 0 ? "hidden" : "visible";
+        } 
+        else if (currentMode === 'quiz') {
+            labelType.innerText = "SOAL UJIAN";
+            quizHanzi.innerText = item.hanzi;
+            
+            inputPinyin.value = userAnswers[currentIndex]?.pinyin || "";
+            inputArti.value = userAnswers[currentIndex]?.arti || "";
+
+            btnPrev.style.visibility = currentIndex === 0 ? "hidden" : "visible";
+
+            if (currentIndex === currentDatabase.length - 1) {
+                btnMain.innerText = "Kirim Jawaban ✔";
+            } else {
+                btnMain.innerText = "Soal Berikutnya ➔";
+            }
+        }
+    }
+
+    function flipCard() {
+        if (currentMode !== 'flashcard') return;
+        isFlipped = !isFlipped;
+        if (isFlipped) {
+            fcHint.style.display = "none";
+            fcResult.style.display = "block";
+        } else {
+            fcHint.style.display = "block";
+            fcResult.style.display = "none";
+        }
+    }
+
+    function handleMainAction() {
+        if (currentDatabase.length === 0) return;
+
+        if (currentMode === 'flashcard') {
+            if (currentIndex < currentDatabase.length - 1) {
+                currentIndex++;
+                updateDisplay();
+            } else {
+                alert("Anda telah melihat semua kartu di sesi ini!");
+            }
+        } 
+        else if (currentMode === 'quiz') {
+            saveCurrentAnswer();
+
+            if (currentIndex < currentDatabase.length - 1) {
+                currentIndex++;
+                updateDisplay();
+            } else {
+                finishExam();
+            }
+        }
+    }
+
+    function prevItem() {
+        if (currentIndex > 0) {
+            if (currentMode === 'quiz') {
+                saveCurrentAnswer();
+            }
+            currentIndex--;
+            updateDisplay();
+        }
+    }
+
+    function saveCurrentAnswer() {
+        userAnswers[currentIndex] = {
+            pinyin: inputPinyin.value.trim().toLowerCase(),
+            arti: inputArti.value.trim().toLowerCase()
+        };
+    }
+
+    function finishExam() {
+        let correctCount = 0;
+        let totalQuestions = currentDatabase.length;
+
+        currentDatabase.forEach((item, index) => {
+            let ans = userAnswers[index] || { pinyin: "", arti: "" };
+            
+            // Mencocokkan pinyin tanpa nada atau dengan nada aksen
+            let pinyinBenar = (ans.pinyin === item.pinyin.toLowerCase() || ans.pinyin === item.pinyinAccent.toLowerCase());
+            
+            // Mencocokkan apakah jawaban arti mengandung keyword utama agar lebih fleksibel
+            let artiBenar = item.arti.toLowerCase().split(', ').some(keyword => ans.arti.includes(keyword) || keyword.includes(ans.arti)) && ans.arti !== "";
+
+            if (pinyinBenar && artiBenar) {
+                correctCount++;
+            }
+        });
+
+        let finalScore = Math.round((correctCount / totalQuestions) * 100);
+
+        quizContainer.style.display = "none";
+        resultContainer.style.display = "block";
+        actionRow.style.display = "none";
+        
+        document.getElementById('finalScore').innerText = `${finalScore} / 100`;
+        document.getElementById('resultDetail').innerText = `Anda menjawab benar ${correctCount} dari ${totalQuestions} soal.`;
+    }
+
+    function restartQuiz() {
+        userAnswers = [];
+        currentIndex = 0;
+        resultContainer.style.display = "none";
+        quizContainer.style.display = "flex";
+        actionRow.style.display = "flex";
+        updateDisplay();
+    }
+
+    function switchMode(mode, element) {
+        currentMode = mode;
+        document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+        element.classList.add('active');
+
+        resultContainer.style.display = "none";
+        actionRow.style.display = "flex";
+
+        if(mode === 'flashcard') {
+            flashcardContainer.style.display = "flex";
+            quizContainer.style.display = "none";
+        } else {
+            flashcardContainer.style.display = "none";
+            quizContainer.style.display = "flex";
+            userAnswers = [];
+        }
+        currentIndex = 0;
+        updateDisplay();
+    }
+
+    function filterSession(session, element) {
+        document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+        element.classList.add('active');
+
+        if (session === 'Semua') {
+            currentDatabase = [...rawDatabase];
+        } else {
+            currentDatabase = rawDatabase.filter(item => item.sesi === session);
+        }
+
+        if(isShuffle) {
+            shuffleArray(currentDatabase);
+        }
+
+        restartQuiz();
+        switchMode(currentMode, document.querySelector('.nav-item.active'));
+    }
+
+    function toggleShuffle() {
+        isShuffle = !isShuffle;
+        if(isShuffle) {
+            btnOrder.innerText = "🔀 Acak";
+            shuffleArray(currentDatabase);
+        } else {
+            btnOrder.innerText = "🔄 Urut";
+            const activeFilterText = document.querySelector('.filter-btn.active').innerText;
+            if(activeFilterText === "Semua") {
+                currentDatabase = [...rawDatabase];
+            } else {
+                let sesiId = parseInt(activeFilterText.replace("Sesi ", ""));
+                currentDatabase = rawDatabase.filter(item => item.sesi === sesiId);
+            }
+        }
+        restartQuiz();
+        switchMode(currentMode, document.querySelector('.nav-item.active'));
+    }
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+</script>
+
+</body>
+</html>
